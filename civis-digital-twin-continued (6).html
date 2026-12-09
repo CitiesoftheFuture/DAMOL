@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" id="meta-theme-color" />
+  <title>Digital twin Gym Damol</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+    /* ========== THEME VARIABLES ========== */
+    :root, [data-theme="dark"] {
+      --bg: #000000;
+      --bg-3d: #000000;
+      --surface: rgba(18, 18, 20, 0.94);
+      --surface-solid: #121214;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --text-2: rgba(255, 255, 255, 0.52);
+      --accent: #3e6ae1;
+      --accent-soft: rgba(62, 106, 225, 0.18);
+      --green: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --success-border: rgba(34, 197, 94, 0.25);
+      --success-text: #4ade80;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.25);
+      --danger-text: #f87171;
+      --ctrl-bg: rgba(255, 255, 255, 0.03);
+      --toggle-off: rgba(255, 255, 255, 0.12);
+      --slider-track: rgba(255, 255, 255, 0.12);
+      --thumb: #ffffff;
+      --brand-icon-bg: #111111;
+      --hint-opacity: 0.9;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f2f2f4;
+      --bg-3d: #e8e8ec;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #111113;
+      --text-2: rgba(0, 0, 0, 0.48);
+      --accent: #3e6ae1;
+      --accent-soft: rgba(62, 106, 225, 0.12);
+      --green: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.1);
+      --success-border: rgba(22, 163, 74, 0.22);
+      --success-text: #15803d;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.2);
+      --danger-text: #b91c1c;
+      --ctrl-bg: rgba(0, 0, 0, 0.03);
+      --toggle-off: rgba(0, 0, 0, 0.12);
+      --slider-track: rgba(0, 0, 0, 0.1);
+      --thumb: #3e6ae1;
+      --brand-icon-bg: #f0f0f2;
+      --hint-opacity: 0.95;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%; height: 100dvh;
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      overflow: hidden; overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    #canvas-container { position: absolute; inset: 0; z-index: 0; touch-action: none; }
+
+    /* Top bar */
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      padding: calc(var(--safe-top) + 10px) 12px 0; pointer-events: none;
+    }
+    .top-bar > * { pointer-events: auto; }
+
+    .top-inner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+      transition: background 0.35s, border-color 0.35s;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .civis-logo {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      flex-shrink: 0;
+      /* White logo by default (dark mode). In light mode it becomes black. */
+      filter: brightness(0) invert(1);
+    }
+    [data-theme="light"] .civis-logo {
+      filter: brightness(0);
+    }
+    .brand-text { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-sub { font-size: 10px; color: var(--text-2); margin-top: 1px; font-weight: 400; }
+    @media (max-width: 480px) {
+      .civis-logo { height: 24px; }
+      .brand-text { font-size: 13px; }
+    }
+
+    .top-right { display: flex; align-items: center; gap: 8px; }
+
+    .modes { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: min(50vw, 380px); }
+    .modes::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 20px; font-size: 11px; font-weight: 500;
+      color: var(--text-2); background: transparent; border: none; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .mode-btn i { font-size: 10px; opacity: 0.9; }
+    .mode-btn.active { background: var(--accent); color: white; }
+    .mode-btn.active i { opacity: 1; }
+
+    /* iPhone / small screens: mode buttons show only icons */
+    @media (max-width: 480px) {
+      .mode-btn {
+        padding: 7px 9px;
+        font-size: 0;
+        gap: 0;
+      }
+      .mode-btn i {
+        font-size: 13px;
+      }
+      .modes {
+        max-width: none;
+        gap: 2px;
+      }
+      .brand-text { font-size: 12px; }
+      .brand-sub { font-size: 9px; }
+    }
+
+
+    /* Theme toggle */
+    .theme-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--ctrl-bg); border: 1px solid var(--border);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+    }
+    .theme-btn:active { transform: scale(0.94); }
+    .theme-btn i { font-size: 14px; }
+    .theme-btn .icon-sun { display: none; }
+    .theme-btn .icon-moon { display: block; }
+    [data-theme="light"] .theme-btn .icon-sun { display: block; }
+    [data-theme="light"] .theme-btn .icon-moon { display: none; }
+
+    /* Climate */
+    .climate-strip {
+      position: fixed; left: 12px; right: 12px; top: calc(var(--safe-top) + 72px); z-index: 30;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: none;
+    }
+    @media (min-width: 640px) {
+      .climate-strip { max-width: 420px; left: 16px; right: auto; }
+    }
+    .climate-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      pointer-events: auto; transition: background 0.35s, border-color 0.35s;
+    }
+    .climate-label {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-2); margin-bottom: 6px; display: flex; align-items: center; gap: 5px;
+    }
+    .climate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .climate-item .label { font-size: 9px; color: var(--text-2); }
+    .climate-item .value { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .climate-item .unit { font-size: 10px; font-weight: 400; color: var(--text-2); }
+
+    /* Panel */
+    .panel {
+      position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+      display: flex; flex-direction: column;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s, border-color 0.35s;
+      overflow: hidden;
+    }
+    @media (max-width: 767px) {
+      .panel {
+        left: 0; right: 0; bottom: 0; max-height: 75dvh; border-radius: 22px 22px 0 0;
+        transform: translateY(105%); padding-bottom: var(--safe-bottom);
+      }
+      .panel.open { transform: translateY(0); }
+    }
+    @media (min-width: 768px) {
+      .panel {
+        top: 16px; right: 16px; bottom: 16px; width: 340px; border-radius: 18px;
+        transform: translateX(110%);
+      }
+      .panel.open { transform: translateX(0); }
+    }
+
+    
+    /* Vault panel: stay short (~25%) until user scrolls */
+    .panel.vault-mode {
+      max-height: 25dvh !important;
+    }
+    @media (min-width: 768px) {
+      .panel.vault-mode {
+        max-height: none;
+        height: auto;
+        bottom: auto;
+        max-height: 42vh;
+      }
+    }
+    .panel.vault-mode .panel-body {
+      overflow-y: auto;
+    }
+    .vault-more-card {
+      /* sits below the fold of the short panel */
+      margin-top: 8px;
+    }
+
+    .panel-handle { display: none; justify-content: center; padding: 10px 0 4px; }
+    @media (max-width: 767px) { .panel-handle { display: flex; } }
+    .panel-handle span { width: 36px; height: 4px; border-radius: 2px; background: var(--text-2); opacity: 0.4; }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-header .zone { font-size: 10px; color: var(--text-2); letter-spacing: 0.04em; text-transform: uppercase; }
+    .panel-header .title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .panel-close {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--ctrl-bg);
+      border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .panel-body { flex: 1; overflow-y: auto; padding: 16px 18px 24px; overscroll-behavior: contain; }
+
+    .section-title {
+      font-size: 11px; font-weight: 500; color: var(--text-2); letter-spacing: 0.04em;
+      text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .ctrl-btn {
+      padding: 14px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--ctrl-bg); color: var(--text); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn.primary { background: var(--accent); border-color: transparent; color: white; }
+    .ctrl-btn.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .ctrl-btn.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+    .toggle {
+      width: 44px; height: 26px; background: var(--toggle-off); border-radius: 13px;
+      position: relative; cursor: pointer; transition: background 0.2s;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+      background: white; border-radius: 50%; transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(18px); }
+
+    .slider-row { margin: 12px 0; }
+    .slider-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .slider-header span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 4px;
+      background: var(--slider-track); border-radius: 2px; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 22px; height: 22px; background: var(--thumb);
+      border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s;
+    }
+    .swatch.selected { border-color: var(--text); transform: scale(1.12); }
+
+    .effect-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .effect-btn {
+      padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--ctrl-bg); color: var(--text-2); font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .effect-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+
+    .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-2); font-size: 13px; }
+    .empty-state i { font-size: 28px; margin-bottom: 12px; opacity: 0.5; display: block; }
+
+    
+    /* Bottom-center Civis logo (20% smaller) */
+    .bottom-logo {
+      position: fixed;
+      /* Align vertical center with the weather FAB (46px tall, bottom +18px → center at +41px) */
+      bottom: calc(var(--safe-bottom) + 30px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      height: 22px; /* 28 * 0.8 */
+      width: auto;
+      pointer-events: none;
+      filter: brightness(0) invert(1);
+      opacity: 0.85;
+    }
+    [data-theme="light"] .bottom-logo {
+      filter: brightness(0);
+    }
+    @media (max-width: 480px) {
+      .bottom-logo { height: 19px; bottom: calc(var(--safe-bottom) + 31.5px); }
+    }
+
+    .hint {
+      position: fixed; bottom: calc(var(--safe-bottom) + 20vh); left: 50%; transform: translateX(-50%);
+      z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 8px 16px; font-size: 11px; color: var(--text-2); pointer-events: none; white-space: nowrap;
+      transition: opacity 0.5s, background 0.35s, border-color 0.35s;
+    }
+
+    #model-loading {
+      position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); flex-direction: column; gap: 12px;
+      color: white; font-size: 13px;
+    }
+    [data-theme="light"] #model-loading { background: rgba(255,255,255,0.55); color: #111; }
+    #model-loading.hidden { display: none; }
+    .spinner {
+      width: 28px; height: 28px; border: 2px solid rgba(128,128,128,0.25);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+
+    /* LIGHT MODE FIRST: architectural daylight workspace */
+    :root, [data-theme="light"] {
+      --bg:#f4f5f7; --bg-3d:#e9edf2; --surface:rgba(255,255,255,.88); --surface-solid:#fff;
+      --border:rgba(20,30,45,.10); --text:#17202b; --text-2:rgba(23,32,43,.56); --accent:#2878e5;
+      --accent-soft:rgba(40,120,229,.11); --green:#16a34a; --success-bg:rgba(22,163,74,.09);
+      --success-border:rgba(22,163,74,.2); --success-text:#168044; --danger-bg:rgba(220,38,38,.07);
+      --danger-border:rgba(220,38,38,.17); --danger-text:#c03939; --ctrl-bg:rgba(20,35,55,.035);
+      --toggle-off:rgba(20,35,55,.16); --slider-track:rgba(20,35,55,.13); --thumb:#fff; --brand-icon-bg:#edf3fb;
+    }
+    [data-theme="light"] #canvas-container { background:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#eef1f5 68%,#e7ebf0 100%); }
+    
+    [data-theme="light"] .top-inner {
+      background: rgba(230, 232, 236, 0.92);
+    }
+    [data-theme="light"] .top-inner,[data-theme="light"] .climate-card,[data-theme="light"] .panel {
+      box-shadow:0 10px 34px rgba(24,42,65,.08);
+    }
+    [data-theme="light"] .panel { background:rgba(255,255,255,.94); }
+    [data-theme="light"] .ctrl-btn { background:rgba(30,50,75,.035); }
+    [data-theme="light"] .ctrl-btn.primary { background:var(--accent);color:white; }
+    [data-theme="light"] .ctrl-btn.success { background:var(--success-bg);color:var(--success-text); }
+    [data-theme="light"] .ctrl-btn.danger { background:var(--danger-bg);color:var(--danger-text); }
+    [data-theme="light"] .effect-btn.active { background:var(--accent-soft);color:var(--accent);border-color:rgba(40,120,229,.3); }
+    [data-theme="light"] .mode-btn.active { background:#e7effc;color:#1e65c4; }
+    [data-theme="light"] #model-loading { background:rgba(255,255,255,.62);color:#17202b; }
+    .window-row {display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--ctrl-bg);font-size:12px;}
+    .window-state {font-size:11px;color:var(--success-text);font-weight:600;}
+    .status-pill { display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:600; }
+    .window-master { width:100%;padding:15px;border-radius:13px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px;cursor:pointer; }
+    .window-master:active { transform:scale(.985); }
+
+    /* Weather graph FAB + sheet */
+    .weather-fab {
+      position: fixed;
+      left: max(14px, var(--safe-left, 0px));
+      bottom: calc(var(--safe-bottom) + 18px);
+      z-index: 35;
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(24,42,65,.12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform .2s, background .3s;
+    }
+    .weather-fab:active { transform: scale(.94); }
+    .weather-fab.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+    .weather-sheet {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: calc(var(--safe-bottom) + 72px);
+      z-index: 34;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 18px 50px rgba(24,42,65,.14);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .28s;
+    }
+    .weather-sheet.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (min-width: 768px) {
+      .weather-sheet { left: 16px; right: auto; width: min(640px, calc(100vw - 380px)); }
+    }
+    .weather-sheet-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .weather-sheet-title {
+      font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .weather-legend {
+      display: flex; gap: 12px; font-size: 10px; color: var(--text-2); font-weight: 500;
+    }
+    .weather-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .weather-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .weather-close {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--ctrl-bg);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .weather-chart-wrap {
+      position: relative; width: 100%; height: 180px;
+      border-radius: 14px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(40,120,229,.04), transparent 55%);
+    }
+    #weather-canvas { width: 100%; height: 100%; display: block; }
+    .weather-hours {
+      display: flex; justify-content: space-between;
+      margin-top: 8px; padding: 0 2px;
+      font-size: 9px; color: var(--text-2); font-weight: 500;
+    }
+
+    /* Cooler control panel polish */
+    
+    .vault-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px;
+    }
+    .vault-logo-btn {
+      width: 48px; height: 48px; border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #f4c875, #e8b84a);
+      cursor: pointer; position: relative; overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(244,200,117,.3);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .vault-logo-btn:active { transform: scale(.95); }
+    .vault-logo-btn.on { box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 20px rgba(244,200,117,.45); }
+    .vault-header-text { min-width: 0; }
+    .vault-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .vault-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .vault-more-card {
+      margin-top: 22px;
+      padding: 16px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--ctrl-bg);
+    }
+
+    .panel-hero {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; margin-bottom: 16px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--accent-soft), transparent 70%);
+    }
+    
+    .half-circle-shape {
+      width: 28px; height: 14px;
+      border-radius: 14px 14px 0 0;
+      background: #fff;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -30%);
+    }
+    .panel-hero-icon.half-circle { position: relative; overflow: hidden; }
+    .hue-slider {
+      -webkit-appearance: none; width: 100%; height: 10px; border-radius: 5px; outline: none;
+      background: linear-gradient(to right,
+        #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+    }
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; border: 2px solid #333; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    }
+
+    .panel-hero-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(62,106,225,.25);
+    }
+    .panel-hero-text .label { font-size: 10px; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
+    .panel-hero-text .value { font-size: 16px; font-weight: 600; margin-top: 2px; }
+
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="model-loading">
+    <div class="spinner"></div>
+    <div>Loading 3D model…</div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-inner">
+      <div class="brand">
+        <div>
+          <div class="brand-text">Digital twin</div>
+          <div class="brand-sub">Gym Damol</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="modes" id="mode-selector">
+          <button class="mode-btn active" data-mode="manual"><i class="fa-solid fa-hand-pointer"></i> Manual</button>
+          <button class="mode-btn" data-mode="natural"><i class="fa-solid fa-wind"></i> Natural</button>
+          <button class="mode-btn" data-mode="night"><i class="fa-solid fa-moon"></i> Night</button>
+          <button class="mode-btn" data-mode="rain"><i class="fa-solid fa-cloud-rain"></i> Rain</button>
+          <button class="mode-btn" data-mode="hot"><i class="fa-solid fa-sun"></i> Hot Day</button>
+        </div>
+
+        <!-- Lights tab -->
+        <button class="theme-btn" id="lights-tab-btn" title="Lights" aria-label="Lights panel">
+          <i class="fa-solid fa-lightbulb"></i>
+        </button>
+
+        <!-- Theme toggle -->
+        <button class="theme-btn" id="theme-toggle" title="Toggle light / dark" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon icon-moon"></i>
+          <i class="fa-solid fa-sun icon-sun"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIMATE -->
+  <div class="climate-strip">
+    <div class="climate-card">
+      <div class="climate-label"><i class="fa-solid fa-cloud-sun" style="color:#f59e0b"></i> Outside</div>
+      <div class="climate-grid">
+        <div class="climate-item"><div class="label">Temp</div><div class="value" id="out-temp">24.3<span class="unit">°</span></div></div>
+        <div class="climate-item"><div class="label">Wind</div><div class="value" id="out-wind">12<span class="unit">km/h</span></div></div>
+        <div class="climate-item"><div class="label">Hum</div><div class="value" id="out-hum">48<span class="unit">%</span></div></div>
+      </div>
+    </div>
+    <div class="climate-card">
+      <div class="climate-label"><i class="fa-solid fa-building" style="color:#818cf8"></i> Inside</div>
+      <div class="climate-grid">
+        <div class="climate-item"><div class="label">Temp</div><div class="value" id="in-temp">23.8<span class="unit">°</span></div></div>
+        <div class="climate-item"><div class="label">Hum</div><div class="value" id="in-hum">54<span class="unit">%</span></div></div>
+        <div class="climate-item"><div class="label">Zones</div><div class="value">4</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <aside class="panel" id="control-panel">
+    <div class="panel-handle"><span></span></div>
+    <div class="panel-header">
+      <div>
+        <div class="zone" id="panel-zone">Zone</div>
+        <div class="title" id="panel-title">Select object</div>
+      </div>
+      <button class="panel-close" id="close-panel"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="panel-body" id="panel-body">
+      <div class="empty-state">
+        <i class="fa-solid fa-hand-pointer"></i>
+        Tap any interactive object<br>in the model
+      </div>
+    </div>
+  </aside>
+
+  <img src="data:image/png;base64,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" alt="Civis" class="bottom-logo">
+  <div class="hint" id="hint">Tap objects to control · Drag to look around</div>
+
+  <!-- Weather FAB + graph sheet -->
+  <button class="weather-fab" id="weather-fab" title="Today's temperature graph" aria-label="Open weather graph">
+    <i class="fa-solid fa-chart-area"></i>
+  </button>
+  <div class="weather-sheet" id="weather-sheet">
+    <div class="weather-sheet-header">
+      <div class="weather-sheet-title">
+        <i class="fa-solid fa-temperature-half" style="color:var(--accent)"></i>
+        Today · Outside & Inside
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="weather-legend">
+          <span><i style="background:#f59e0b"></i> Outside</span>
+          <span><i style="background:#3e6ae1"></i> Inside</span>
+        </div>
+        <button class="weather-close" id="weather-close" aria-label="Close graph"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="weather-chart-wrap">
+      <canvas id="weather-canvas" width="640" height="180"></canvas>
+    </div>
+    <div class="weather-hours" id="weather-hours"></div>
+  </div>
+
+  <!-- TEMPLATES -->
+  <template id="tpl-vault">
+    <div>
+      <!-- Header: logo (toggle) + Main Hall title -->
+      <div class="vault-header">
+        <button type="button" id="vault-logo-btn" class="vault-logo-btn" aria-label="Toggle vault scene">
+          <div class="half-circle-shape"></div>
+        </button>
+        <div class="vault-header-text">
+          <div class="vault-title">Main Hall</div>
+          <div class="vault-sub" id="vault-scene-status">Off</div>
+        </div>
+      </div>
+
+      <!-- Hue slider with live color preview -->
+      <div class="slider-row" style="margin-top:4px">
+        <div class="slider-header">
+          <span>Color</span>
+          <span id="hue-val" style="display:inline-flex;align-items:center;gap:6px">
+            <span id="hue-preview" style="width:14px;height:14px;border-radius:50%;background:#f4c875;border:1px solid var(--border);display:inline-block"></span>
+            Warm
+          </span>
+        </div>
+        <input type="range" min="0" max="360" value="40" id="hue-slider" class="hue-slider">
+      </div>
+
+      <!-- Primary action only -->
+      <button class="window-master" id="windows-master" style="margin-top:14px">OPEN BOTH WINDOWS</button>
+
+      <!-- Secondary card: appears on scroll -->
+      <div class="vault-more-card">
+        <div class="section-title" style="margin-top:4px">LED animation</div>
+        <div class="effect-grid">
+          <button class="effect-btn active" data-effect="solid">Solid</button>
+          <button class="effect-btn" data-effect="pulse">Pulse</button>
+          <button class="effect-btn" data-effect="rainbow">Rainbow</button>
+          <button class="effect-btn" data-effect="breathe">Breathe</button>
+          <button class="effect-btn" data-effect="chase">Chase</button>
+          <button class="effect-btn" data-effect="fire">Fire</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-title"><i class="fa-solid fa-window-maximize"></i> Individual windows</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" class="window-row" id="toggle-window-a" style="cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit">
+            <span>Window A</span><span class="window-state" id="window-a-state">Closed</span>
+          </button>
+          <button type="button" class="window-row" id="toggle-window-b" style="cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit">
+            <span>Window B</span><span class="window-state" id="window-b-state">Closed</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Brightness</span><span id="brightness-val">80%</span></div>
+          <input type="range" min="0" max="100" value="80" id="brightness-slider">
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-window">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:2px">Status</div>
+          <div style="font-size:20px;font-weight:600" id="win-status">Closed</div>
+        </div>
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center">
+          <i class="fa-solid fa-window-maximize" style="color:var(--accent);font-size:18px"></i>
+        </div>
+      </div>
+      <div class="btn-row three" style="margin-bottom:16px">
+        <button class="ctrl-btn success" data-cmd="open"><i class="fa-solid fa-up-long"></i> Open</button>
+        <button class="ctrl-btn" data-cmd="stop"><i class="fa-solid fa-pause"></i> Stop</button>
+        <button class="ctrl-btn danger" data-cmd="close"><i class="fa-solid fa-down-long"></i> Close</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-header"><span>Position</span><span id="pos-val">0%</span></div>
+        <input type="range" min="0" max="100" value="0" id="pos-slider">
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">Local Sensors</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="padding:12px;background:var(--ctrl-bg);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--text-2)">Temperature</div>
+          <div style="font-size:16px;font-weight:600;margin-top:2px">24.1°</div>
+        </div>
+        <div style="padding:12px;background:var(--ctrl-bg);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--text-2)">Humidity</div>
+          <div style="font-size:16px;font-weight:600;margin-top:2px">52%</div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-dome">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:2px">Status</div>
+          <div style="font-size:20px;font-weight:600">Closed</div>
+        </div>
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,0.12);display:flex;align-items:center;justify-content:center">
+          <i class="fa-solid fa-circle-notch" style="color:#a78bfa;font-size:18px"></i>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl-btn success"><i class="fa-solid fa-up-long"></i> Open</button>
+        <button class="ctrl-btn danger"><i class="fa-solid fa-down-long"></i> Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-2);text-align:center;margin-top:16px">Dome opens for natural light & ventilation</p>
+    </div>
+  </template>
+
+  <template id="tpl-lights">
+    <div>
+      <div class="panel-hero">
+        <div class="panel-hero-icon"><i class="fa-solid fa-lightbulb"></i></div>
+        <div class="panel-hero-text">
+          <div class="label">Lighting system</div>
+          <div class="value">All LED strips</div>
+        </div>
+      </div>
+
+      <div class="section-title"><i class="fa-solid fa-list"></i> Status</div>
+      <div id="lights-status-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
+
+      <div class="divider"></div>
+
+      <div class="section-title"><i class="fa-solid fa-sliders"></i> Active strip controls</div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:11px;color:var(--text-2)">Editing</label>
+        <select id="lights-group-select" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--ctrl-bg);color:var(--text);font-size:13px">
+          <option value="vault">Vault LEDs (LED_VAULT)</option>
+          <option value="bench">Bench / perimeter</option>
+        </select>
+      </div>
+
+      <div class="toggle-row" style="margin-bottom:14px">
+        <span style="font-size:13px;font-weight:500">Power</span>
+        <div class="toggle on" id="lights-power" role="switch"></div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div class="section-title" style="margin-bottom:8px">Color</div>
+        <div class="swatches" id="lights-swatches">
+          <div class="swatch selected" style="background:#f4c875" data-color="#f4c875"></div>
+          <div class="swatch" style="background:#ffffff" data-color="#ffffff"></div>
+          <div class="swatch" style="background:#3e6ae1" data-color="#3e6ae1"></div>
+          <div class="swatch" style="background:#ec4899" data-color="#ec4899"></div>
+          <div class="swatch" style="background:#22d3ee" data-color="#22d3ee"></div>
+          <div class="swatch" style="background:#a3e635" data-color="#a3e635"></div>
+          <div class="swatch" style="background:#f97316" data-color="#f97316"></div>
+          <div class="swatch" style="background:#8b5cf6" data-color="#8b5cf6"></div>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Brightness</span><span id="lights-brightness-val">80%</span></div>
+        <input type="range" min="0" max="100" value="80" id="lights-brightness">
+      </div>
+      <div class="slider-row" style="margin-top:12px">
+        <div class="slider-header"><span>White temperature</span><span id="lights-cct-val">2700 K</span></div>
+        <input type="range" min="2200" max="6500" step="100" value="2700" id="lights-cct">
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="section-title">Animation</div>
+        <div class="effect-grid" id="lights-effects">
+          <button class="effect-btn active" data-effect="solid">Solid</button>
+          <button class="effect-btn" data-effect="pulse">Pulse</button>
+          <button class="effect-btn" data-effect="breathe">Breathe</button>
+          <button class="effect-btn" data-effect="rainbow">Rainbow</button>
+        </div>
+      </div>
+
+      <p style="font-size:11px;color:var(--text-2);margin-top:16px;line-height:1.45">
+        Only meshes named <strong>LED_VAULT</strong> (and other LED_*) change color.
+        The rest of the gym only receives light from those strips.
+      </p>
+    </div>
+  </template>
+
+  <template id="tpl-generic">
+    <div class="empty-state">
+      <i class="fa-solid fa-cube"></i>
+      <div id="generic-name">Object</div>
+      <div style="margin-top:8px;font-size:12px">No specific controls defined yet</div>
+    </div>
+  </template>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    // ============================================================
+    // THEME (safe for sandboxed / file:// contexts)
+    // ============================================================
+    const html = document.documentElement;
+    const metaTheme = document.getElementById('meta-theme-color');
+
+    // localStorage throws in some sandboxed previews — never let it crash the app
+    const storage = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); } catch (_) {}
+      }
+    };
+
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      storage.set('gym-theme', theme);
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#000000' : '#f2f2f4');
+      if (window.__scene) {
+        window.__scene.background.set(theme === 'dark' ? 0x000000 : 0xe8e8ec);
+      }
+    }
+
+    const saved = storage.get('gym-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved || 'light');
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // ============================================================
+    // CONFIG
+    // ============================================================
+    // Live GLB from the public DAMOL GitHub repository
+    const MODEL_CANDIDATES = [
+  './damol.glb',
+  'https://cdn.jsdelivr.net/gh/CitiesoftheFuture/DAMOL@main/damol.glb',
+  'https://raw.githubusercontent.com/CitiesoftheFuture/DAMOL/main/damol.glb'
+];
+const MODEL_URL = MODEL_CANDIDATES[0];
+
+    const INTERACTIVE_MAP = {
+      'vault':        { type: 'vault',  zone: 'Main Hall', title: 'Vault' },
+      'vault_lights': { type: 'vault',  zone: 'Main Hall', title: 'Vault Lights' },
+      'window_a':     { type: 'window', zone: 'Vault',     title: 'Window A' },
+      'window_b':     { type: 'window', zone: 'Vault',     title: 'Window B' },
+      'shower':       { type: 'window', zone: 'Shower',    title: 'Shower Window' },
+      'bar':          { type: 'window', zone: 'Bar',       title: 'Bar Window' },
+      'kids':         { type: 'window', zone: 'Kids Area', title: 'Kids Window' },
+      'dome_a':       { type: 'dome',   zone: 'Roof',      title: 'Dome A' },
+      'dome_b':       { type: 'dome',   zone: 'Roof',      title: 'Dome B' },
+      'dome_c':       { type: 'dome',   zone: 'Roof',      title: 'Dome C' },
+    };
+
+    // ============================================================
+    // THREE.JS
+    // ============================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    window.__scene = scene;
+    scene.background = new THREE.Color(html.getAttribute('data-theme') === 'dark' ? 0x101216 : 0xe9edf2);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(14, 10, 16);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2.02;
+    controls.minDistance = 5;
+    controls.maxDistance = 40;
+    controls.target.set(0, 2, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    const key = new THREE.DirectionalLight(0xffffff, 0.85);
+    key.position.set(8, 20, 12);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0x8899ff, 0.22);
+    fill.position.set(-10, 8, -8);
+    scene.add(fill);
+    const rim = new THREE.PointLight(0x3e6ae1, 0.3, 40);
+    rim.position.set(0, 8, 0);
+    scene.add(rim);
+
+    // LED system: only LED_* meshes change color; PointLights on LED_VAULT illuminate the rest
+    const vaultGlow = new THREE.PointLight(0xf4c875, 1.2, 22);
+    vaultGlow.position.set(0, 5, 0);
+    scene.add(vaultGlow);
+
+    // Per-strip state (expand later for more ESP32 LED nodes)
+    const ledGroups = {
+      vault: {
+        id: 'vault',
+        label: 'Vault LEDs',
+        match: (n) => n.includes('led_vault') || n.includes('led vault') || n === 'led_vault' ||
+                      (n.includes('led') && n.includes('vault')),
+        on: true,
+        color: '#f4c875',
+        brightness: 80,
+        cct: 2700,
+        effect: 'solid',
+        meshes: [],
+        lights: []
+      },
+      bench: {
+        id: 'bench',
+        label: 'Bench / perimeter',
+        match: (n) => n.includes('led_bench') || n.includes('led_perimeter') || n.includes('led_night'),
+        on: false,
+        color: '#3e6ae1',
+        brightness: 60,
+        cct: 4000,
+        effect: 'solid',
+        meshes: [],
+        lights: []
+      }
+    };
+    // Back-compat alias used by existing vault panel bindings
+    const ledState = ledGroups.vault;
+
+    function isLedMeshName(n) {
+      n = (n || '').toLowerCase();
+      return n.includes('led') || n.includes('lightstrip') || n.includes('light_strip');
+    }
+
+    function collectLedMeshes(root) {
+      Object.values(ledGroups).forEach(g => { g.meshes = []; g.lights.forEach(l => l.parent && l.parent.remove(l)); g.lights = []; });
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const n = (o.name || '').toLowerCase();
+        if (!isLedMeshName(n)) return;
+        // Prefer specific groups; default unknown LEDs to vault
+        let group = Object.values(ledGroups).find(g => g.match(n));
+        if (!group) group = ledGroups.vault;
+        group.meshes.push(o);
+        // Ensure material can emit
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(m => {
+          if (m && m.emissive) {
+            // keep original base color; only emissive will be driven
+          }
+        });
+        // Local light so the strip illuminates nearby surfaces
+        const pl = new THREE.PointLight(0xf4c875, 0.8, 14, 2);
+        o.add(pl);
+        pl.position.set(0, 0, 0);
+        group.lights.push(pl);
+      });
+      // Fallback global glow position: average of vault LED meshes
+      if (ledGroups.vault.meshes.length) {
+        const box = new THREE.Box3();
+        ledGroups.vault.meshes.forEach(m => box.expandByObject(m));
+        const c = box.getCenter(new THREE.Vector3());
+        // vaultGlow stays in world space — update each frame from first mesh if needed
+        vaultGlow.position.copy(c);
+      }
+      console.info('LED meshes', {
+        vault: ledGroups.vault.meshes.map(m => m.name),
+        bench: ledGroups.bench.meshes.map(m => m.name)
+      });
+    }
+    // open amount 0..1 for each moving window
+    let windowStates = {
+      a: 0, b: 0, shower: 0, bar: 0, kids: 0
+    };
+    // Registered movable nodes from the GLB (filled after load)
+    // key -> { root, mode:'rotateY'|'slideZ', sign, restRot, restPos }
+    const movers = {};
+    const ROT_OPEN_RAD = THREE.MathUtils.degToRad(20); // vault A/B
+    let SLIDE_AMOUNT = 0.4; // 40 cm if model units are meters; auto-adjusted on load if mm
+
+    function registerMover(key, object3d, mode, sign = 1) {
+      if (!object3d || movers[key]) return;
+      movers[key] = {
+        root: object3d,
+        mode,
+        sign,
+        restRot: object3d.rotation.clone(),
+        restPos: object3d.position.clone(),
+        current: 0,
+        target: 0
+      };
+    }
+
+    function setWindowOpen(key, open) {
+      const amount = open ? 1 : 0;
+      windowStates[key] = amount;
+      const m = movers[key];
+      if (m) m.target = amount;
+      // Also drive any mesh userData
+      Object.values(movers).forEach(() => {});
+    }
+
+    function setAllVaultWindows(open) {
+      setWindowOpen('a', open);
+      setWindowOpen('b', open);
+    }
+
+    function applyMoverPose(m, amount) {
+      if (!m?.root) return;
+      if (m.mode === 'rotateX' || m.mode === 'rotateY') {
+        // Vault windows now open by rotating on X
+        m.root.rotation.x = m.restRot.x + ROT_OPEN_RAD * m.sign * amount;
+        m.root.rotation.y = m.restRot.y;
+        m.root.rotation.z = m.restRot.z;
+      } else if (m.mode === 'slideZ') {
+        m.root.position.set(
+          m.restPos.x,
+          m.restPos.y,
+          m.restPos.z + SLIDE_AMOUNT * m.sign * amount
+        );
+      } else if (m.mode === 'slideY') {
+        m.root.position.set(
+          m.restPos.x,
+          m.restPos.y + SLIDE_AMOUNT * m.sign * amount,
+          m.restPos.z
+        );
+      }
+      m.current = amount;
+    }
+
+    function tickMovers(dt) {
+      const speed = 4.5; // smoothing
+      Object.values(movers).forEach(m => {
+        if (Math.abs(m.current - m.target) < 0.001) {
+          if (m.current !== m.target) applyMoverPose(m, m.target);
+          return;
+        }
+        const next = THREE.MathUtils.damp(m.current, m.target, speed, dt);
+        applyMoverPose(m, next);
+      });
+    }
+
+    function findNamedNode(root, predicates) {
+      let found = null;
+      root.traverse(node => {
+        if (found) return;
+        const n = (node.name || '').toLowerCase();
+        if (!n) return;
+        if (predicates.some(fn => fn(n))) found = node;
+      });
+      return found;
+    }
+
+    function registerMoversFromModel(root, maxDim) {
+      // If the model is clearly in millimeters, 40 cm = 400 units
+      SLIDE_AMOUNT = maxDim > 80 ? 400 : 0.4;
+
+      const nodeA = findNamedNode(root, [
+        n => n.includes('window_a') || n.includes('window a') || n.includes('ventana_a') || n.includes('ventana a'),
+        n => (n.includes('window') || n.includes('ventana')) && (n.includes('_a') || n.endsWith(' a') || n.includes(' a '))
+      ]);
+      const nodeB = findNamedNode(root, [
+        n => n.includes('window_b') || n.includes('window b') || n.includes('ventana_b') || n.includes('ventana b'),
+        n => (n.includes('window') || n.includes('ventana')) && (n.includes('_b') || n.endsWith(' b') || n.includes(' b '))
+      ]);
+      const nodeShower = findNamedNode(root, [n => n.includes('shower') || n.includes('regadera') || n.includes('bañ') || n.includes('ban')]);
+      const nodeBar = findNamedNode(root, [n => n.includes('bar') && !n.includes('boveda')]);
+      const nodeKids = findNamedNode(root, [n => n.includes('kids') || n.includes('niñ') || n.includes('nin') || n.includes('children')]);
+
+      // Vault windows: rotate X ±20° around a proper hinge pivot (top/bottom edge)
+      function setupHingeMover(key, node, sign) {
+        if (!node) return;
+        // Compute local bounding box of the window (after model scale)
+        const box = new THREE.Box3().setFromObject(node);
+        if (box.isEmpty()) { registerMover(key, node, 'rotateX', sign); return; }
+        const center = box.getCenter(new THREE.Vector3());
+        // Hinge on the horizontal edge (top or bottom) for X-axis rotation
+        const hinge = new THREE.Vector3();
+        // Use the upper edge as the hinge so the window tips outward
+        hinge.set(center.x, box.max.y, center.z);
+        // Create pivot at hinge world position, reparent so rotation happens around the edge
+        const pivot = new THREE.Group();
+        pivot.name = 'hinge_' + key;
+        scene.add(pivot);
+        pivot.position.copy(hinge);
+        // Keep world transform of the window when reparenting
+        node.updateMatrixWorld(true);
+        pivot.attach(node);
+        registerMover(key, pivot, 'rotateX', sign);
+        // Store original for reset
+        movers[key].restRot = pivot.rotation.clone();
+        movers[key].restPos = pivot.position.clone();
+        console.info('Hinge set for', key, 'at', hinge.toArray().map(v=>v.toFixed(2)));
+      }
+      setupHingeMover('a', nodeA, 1);
+      setupHingeMover('b', nodeB, -1);
+      // Other windows: slide up (Y) like the working shower windows
+      if (nodeShower) registerMover('shower', nodeShower, 'slideY', 1);
+      if (nodeBar) registerMover('bar', nodeBar, 'slideY', 1);
+      if (nodeKids) registerMover('kids', nodeKids, 'slideY', 1);
+
+      console.info('Movers registered', Object.keys(movers), { SLIDE_AMOUNT, ROT_OPEN_DEG: 20 });
+    }
+
+    // Debug helper: call from browser console → debugWindowPivots()
+    window.debugWindowPivots = function() {
+      console.group('Window pivots (world position of each mover root)');
+      Object.entries(movers).forEach(([key, m]) => {
+        const world = new THREE.Vector3();
+        m.root.getWorldPosition(world);
+        console.log(key, {
+          name: m.root.name,
+          mode: m.mode,
+          localPos: m.root.position.toArray().map(v => v.toFixed(3)),
+          worldPos: world.toArray().map(v => v.toFixed(3)),
+          rotation: m.root.rotation.toArray().slice(0,3).map(v => (v*180/Math.PI).toFixed(1)+'°')
+        });
+      });
+      console.groupEnd();
+      console.info('If a vault window rotates around the wrong point, the pivot is not at the hinge in the GLB.');
+    };
+
+
+    // Vault light fade: 0 → 70% over 4 seconds when turned on
+    const vaultFade = { current: 0, target: 0, duration: 4.0 };
+    function setVaultOn(on) {
+      ledState.on = on;
+      if (on) {
+        ledState.brightness = 70;
+        vaultFade.target = 70;
+      } else {
+        vaultFade.target = 0;
+      }
+    }
+    function applyLedVisual() {
+      // 1) Only LED meshes get emissive color — never the vault body / windows / etc.
+      Object.values(ledGroups).forEach(g => {
+        const color = new THREE.Color(g.color);
+        // Vault uses the animated fade value; others use brightness directly
+        const level = (g.id === 'vault') ? (vaultFade.current / 100) : (g.on ? g.brightness / 100 : 0);
+        const base = g.on || (g.id === 'vault' && vaultFade.current > 0.5) ? level : 0;
+        g.meshes.forEach(mesh => {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mats.forEach(m => {
+            if (!m || !m.emissive) return;
+            m.emissive.copy(color);
+            m.emissiveIntensity = base * 1.2;
+          });
+        });
+        // 2) Point lights on the strips illuminate the rest of the model in that color
+        g.lights.forEach(pl => {
+          pl.color.copy(color);
+          const onVis = g.id === 'vault' ? vaultFade.current > 0.5 : g.on;
+          pl.intensity = onVis ? level * 1.6 : 0;
+          pl.visible = onVis;
+        });
+      });
+
+      // Main vault fill light tracks vault LED fade
+      const v = ledGroups.vault;
+      const vColor = new THREE.Color(v.color);
+      vaultGlow.color.copy(vColor);
+      vaultGlow.intensity = (vaultFade.current / 100) / 0.4; // scale similar to previous /40 at 100%
+      vaultGlow.visible = vaultFade.current > 0.5;
+      if (v.meshes.length) {
+        const box = new THREE.Box3();
+        v.meshes.forEach(m => box.expandByObject(m));
+        vaultGlow.position.copy(box.getCenter(new THREE.Vector3()));
+      }
+
+      if (selectionOutline?.material?.color) selectionOutline.material.color.set(0xffffff);
+    }
+
+    // Clean architectural viewport: no black ground disk and no grid overlay.
+
+    let interactiveMeshes = [];
+    let selectedMesh = null;
+    let selectionOutline = null;
+    const originalMaterials = new Map();
+
+    function createPlaceholder() {
+      interactiveMeshes = [];
+      const matMain = new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.7, metalness: 0.15 });
+      const matGlass = new THREE.MeshStandardMaterial({ color: 0x3e6ae1, transparent: true, opacity: 0.35, roughness: 0.1 });
+      const matDome = new THREE.MeshStandardMaterial({ color: 0x6d28d9, transparent: true, opacity: 0.4 });
+
+      const vault = new THREE.Mesh(new THREE.BoxGeometry(12, 4.5, 9), matMain);
+      vault.position.set(0, 2.25, 0);
+      scene.add(vault);
+
+      const vaultHit = new THREE.Mesh(
+        new THREE.BoxGeometry(13, 5.2, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      vaultHit.position.copy(vault.position);
+      vaultHit.userData = { ...INTERACTIVE_MAP['vault'] };
+      scene.add(vaultHit);
+      interactiveMeshes.push(vaultHit);
+
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.12, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x3e6ae1, emissive: 0x3e6ae1, emissiveIntensity: 0.9 })
+      );
+      led.position.set(0, 4.6, 0);
+      scene.add(led);
+
+      function addWindow(x, y, z, key, rot = 0) {
+        const visual = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.0, 1.6), matGlass.clone());
+        visual.position.set(x, y, z);
+        visual.rotation.y = rot;
+        scene.add(visual);
+
+        const hit = new THREE.Mesh(
+          new THREE.BoxGeometry(1.2, 2.8, 2.4),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.set(x, y, z);
+        hit.rotation.y = rot;
+        hit.userData = { ...INTERACTIVE_MAP[key] };
+        scene.add(hit);
+        interactiveMeshes.push(hit);
+      }
+      addWindow(-6.2, 1.5, -2.6, 'window_a');
+      addWindow(-6.2, 1.5,  2.6, 'window_b');
+      addWindow( 4.2, 1.5, -4.7, 'shower', Math.PI/2);
+      addWindow( 6.0, 1.5, -4.7, 'bar', Math.PI/2);
+      addWindow(-3.2, 1.5, -4.7, 'kids', Math.PI/2);
+
+      function addDome(x, z, key) {
+        const visual = new THREE.Mesh(
+          new THREE.SphereGeometry(1.1, 20, 14, 0, Math.PI*2, 0, Math.PI/2),
+          matDome.clone()
+        );
+        visual.position.set(x, 4.55, z);
+        scene.add(visual);
+
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(1.7, 12, 8),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.copy(visual.position);
+        hit.userData = { ...INTERACTIVE_MAP[key] };
+        scene.add(hit);
+        interactiveMeshes.push(hit);
+      }
+      addDome(-2.6, -1.6, 'dome_a');
+      addDome( 0.3,  1.7, 'dome_b');
+      addDome( 2.8, -1.1, 'dome_c');
+    }
+
+    function loadGLTF(url) {
+      const loadingEl = document.getElementById('model-loading');
+      loadingEl.classList.remove('hidden');
+      const loader = new GLTFLoader();
+      loader.load(url, (gltf) => {
+        // Remove only the old placeholder meshes; preserve lights and helpers.
+        const oldMeshes=[];
+        scene.traverse(o=>{ if(o.userData && o.userData.placeholder) oldMeshes.push(o); });
+        oldMeshes.forEach(o=>o.parent && o.parent.remove(o));
+        interactiveMeshes=[];
+        const root=gltf.scene;
+        scene.add(root);
+        const initialBox=new THREE.Box3().setFromObject(root);
+        const size=initialBox.getSize(new THREE.Vector3());
+        const center=initialBox.getCenter(new THREE.Vector3());
+        const maxDim=Math.max(size.x,size.y,size.z)||1;
+        const scale=12/maxDim;
+        root.scale.setScalar(scale);
+        root.position.set(-center.x*scale,-initialBox.min.y*scale,-center.z*scale);
+
+        // Identify named groups / layers and pass interaction identity to child meshes.
+        const classify=(node, inherited=null)=>{
+          const nm=(node.name||'').toLowerCase();
+          const extras=node.userData||{};
+          const id=String(extras.ID||extras.id||extras.Id||'').toLowerCase();
+          let info=inherited;
+          if (nm.includes('boveda') || nm.includes('bóveda') || nm.includes('vault') || id.includes('vault_01')) {
+            info={type:'vault',zone:'Main Hall',title:'Vault',id:'VAULT_01',originalName:node.name||'Vault'};
+          } else if (nm.includes('window_a') || nm.includes('ventana_a') || (nm.includes('window') && nm.includes('_a'))) {
+            info={type:'window',zone:'Vault',title:'Window A',id:'window_a',windowKey:'a',originalName:node.name};
+          } else if (nm.includes('window_b') || nm.includes('ventana_b') || (nm.includes('window') && nm.includes('_b'))) {
+            info={type:'window',zone:'Vault',title:'Window B',id:'window_b',windowKey:'b',originalName:node.name};
+          } else if (nm.includes('shower') || nm.includes('regadera')) {
+            info={type:'window',zone:'Shower',title:'Shower Window',id:'shower',windowKey:'shower',originalName:node.name};
+          } else if (nm.includes('bar') && !nm.includes('boveda')) {
+            info={type:'window',zone:'Bar',title:'Bar Window',id:'bar',windowKey:'bar',originalName:node.name};
+          } else if (nm.includes('kids') || nm.includes('niñ') || nm.includes('children')) {
+            info={type:'window',zone:'Kids Area',title:'Kids Window',id:'kids',windowKey:'kids',originalName:node.name};
+          } else if (nm.includes('window') || nm.includes('ventana') || id.includes('window')) {
+            const label=node.name||'Window';
+            info={type:'window',zone:'Vault',title:label,id:extras.ID||label,originalName:label};
+          } else if (nm.includes('dome') || nm.includes('domo') || nm.includes('cúpula')) {
+            info={type:'dome',zone:'Roof',title:node.name||'Dome',originalName:node.name};
+          } else if (id==='vault_01' || id==='vault') {
+            info={type:'vault',zone:'Main Hall',title:'Vault',id:'VAULT_01',originalName:node.name};
+          }
+          if(node.isMesh && info){
+            node.userData={...node.userData,...info};
+            interactiveMeshes.push(node);
+          }
+          // Also mark groups so clicks on children resolve
+          if (!node.isMesh && info) node.userData={...node.userData,...info};
+          node.children.forEach(ch=>classify(ch,info));
+        };
+        classify(root,null);
+        registerMoversFromModel(root, maxDim);
+        collectLedMeshes(root);
+        applyLedVisual();
+        if(!interactiveMeshes.length){
+          // Fallback for the known Rhino export group name, including nested meshes.
+          root.traverse(node=>{
+            const nm=(node.name||'').toLowerCase();
+            if(nm.includes('boveda')||nm.includes('bóveda')||nm.includes('vault')){
+              node.traverse(child=>{if(child.isMesh){child.userData={...child.userData,type:'vault',zone:'Main Hall',title:'Vault',id:'VAULT_01',originalName:node.name};interactiveMeshes.push(child);}});
+            }
+          });
+        }
+        const finalBox=new THREE.Box3().setFromObject(root);
+        const finalSize=finalBox.getSize(new THREE.Vector3());
+        controls.target.set(0,finalSize.y*0.32,0);
+        const distance=Math.max(finalSize.x,finalSize.y,finalSize.z)*1.55;
+        camera.position.set(distance*0.9,distance*0.65,distance*1.05);
+        camera.near=0.01; camera.far=1000; camera.updateProjectionMatrix();
+        controls.minDistance=Math.max(1,distance*0.25); controls.maxDistance=distance*4;
+        controls.update();
+        applyLedVisual();
+        loadingEl.classList.add('hidden');
+        console.info('DAMOL GLB loaded', {url,interactiveMeshes:interactiveMeshes.length,modelSize:finalSize});
+      }, (event)=>{
+        if(event.total) console.info('GLB loading',Math.round(event.loaded/event.total*100)+'%');
+      }, (error)=>{
+        console.error('DAMOL GLB LOAD ERROR:', url, error);
+        // Try next candidate
+        const next = (window.__modelIdx || 0) + 1;
+        if (next < MODEL_CANDIDATES.length) {
+          window.__modelIdx = next;
+          loadGLTF(MODEL_CANDIDATES[next]);
+        } else {
+          loadingEl.innerHTML='<div style="font-weight:600">Could not load model</div><div style="font-size:11px">Put damol.glb next to this HTML, or open from a web server</div>';
+          createPlaceholder();
+        }
+      });
+    }
+
+    window.__modelIdx = 0;
+    loadGLTF(MODEL_CANDIDATES[0]);
+
+    // Click handling
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = null;
+
+    function getXY(e) {
+      return { x: e.clientX ?? e.changedTouches?.[0]?.clientX, y: e.clientY ?? e.changedTouches?.[0]?.clientY };
+    }
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      const p = getXY(e); if (p.x != null) downPos = p;
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (!downPos) return;
+      const p = getXY(e); if (p.x == null) return;
+      if (Math.hypot(p.x - downPos.x, p.y - downPos.y) > 10) { downPos = null; return; }
+
+      pointer.x = (p.x / window.innerWidth) * 2 - 1;
+      pointer.y = -(p.y / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, true);
+      if (hits.length) {
+        let target = hits[0].object;
+        while (target && !target.userData?.type && target.parent) target = target.parent;
+        if (target?.userData?.type) selectObject(target);
+      }
+      downPos = null;
+    }, { passive: true });
+
+    function clearSelectionOutline() {
+      if (selectionOutline) {
+        selectionOutline.parent && selectionOutline.parent.remove(selectionOutline);
+        if (selectionOutline.geometry) selectionOutline.geometry.dispose();
+        if (selectionOutline.material) selectionOutline.material.dispose();
+        selectionOutline = null;
+      }
+      if (selectedMesh && originalMaterials.has(selectedMesh)) {
+        selectedMesh.material = originalMaterials.get(selectedMesh);
+        originalMaterials.delete(selectedMesh);
+      }
+      selectedMesh = null;
+    }
+
+    function addWhiteOutline(mesh) {
+      clearSelectionOutline();
+      const src = mesh.material;
+      const list = Array.isArray(src) ? src : [src];
+      const clones = list.map(m => {
+        if (!m) return m;
+        const c = m.clone();
+        if (c.emissive) {
+          c.emissive = new THREE.Color(0xffffff);
+          c.emissiveIntensity = Math.max(c.emissiveIntensity || 0, 0.15);
+        }
+        return c;
+      });
+      originalMaterials.set(mesh, src);
+      mesh.material = Array.isArray(src) ? clones : clones[0];
+      selectedMesh = mesh;
+
+      try {
+        const edges = new THREE.EdgesGeometry(mesh.geometry, 25);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.95,
+          depthTest: true
+        });
+        selectionOutline = new THREE.LineSegments(edges, lineMat);
+        selectionOutline.renderOrder = 999;
+        mesh.add(selectionOutline);
+      } catch (e) {
+        console.warn('Outline failed', e);
+      }
+    }
+
+    function selectObject(mesh) {
+      addWhiteOutline(mesh);
+      const n = (mesh.name || '').toLowerCase();
+      if (mesh.userData?.type === 'vault' || n.includes('boveda') || n.includes('vault') || n.includes('led')) {
+        applyLedVisual();
+      }
+      openPanel(mesh.userData);
+    }
+
+    // UI
+    const panel = document.getElementById('control-panel');
+    const panelTitle = document.getElementById('panel-title');
+    const panelZone = document.getElementById('panel-zone');
+    const panelBody = document.getElementById('panel-body');
+
+    function openPanel(data) {
+      panelZone.textContent = data.zone || 'Object';
+      panelTitle.textContent = data.title || data.originalName || 'Object';
+      const isVault = data.type === 'vault';
+      panel.classList.toggle('vault-mode', isVault);
+      const tplId = { vault: 'tpl-vault', window: 'tpl-window', dome: 'tpl-dome', lights: 'tpl-lights' }[data.type] || 'tpl-generic';
+      const tpl = document.getElementById(tplId);
+      panelBody.innerHTML = '';
+      panelBody.appendChild(tpl.content.cloneNode(true));
+      if (!data.type) {
+        const el = panelBody.querySelector('#generic-name');
+        if (el) el.textContent = data.title || data.originalName || 'Object';
+      }
+      bindControls();
+      if (data.type === 'lights') bindLightsPanel();
+      panel.classList.add('open');
+      document.getElementById('hint').style.opacity = '0';
+    }
+
+    function openLightsPanel() {
+      openPanel({ type: 'lights', zone: 'Lighting', title: 'All lights' });
+    }
+    document.getElementById('lights-tab-btn')?.addEventListener('click', openLightsPanel);
+
+    function kelvinToHex(kelvin) {
+      let t = kelvin / 100, r, g, b;
+      if (t <= 66) {
+        r = 255;
+        g = 99.4708025861 * Math.log(t) - 161.1195681661;
+        b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+      } else {
+        r = 329.698727446 * Math.pow(t - 60, -0.1332047592);
+        g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+        b = 255;
+      }
+      const h = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return '#' + h(r) + h(g) + h(b);
+    }
+
+    function bindLightsPanel() {
+      let activeId = 'vault';
+      const select = document.getElementById('lights-group-select');
+      const power = document.getElementById('lights-power');
+      const bright = document.getElementById('lights-brightness');
+      const brightVal = document.getElementById('lights-brightness-val');
+      const cct = document.getElementById('lights-cct');
+      const cctVal = document.getElementById('lights-cct-val');
+      const statusList = document.getElementById('lights-status-list');
+
+      function refreshStatus() {
+        if (!statusList) return;
+        statusList.innerHTML = Object.values(ledGroups).map(g => {
+          const count = g.meshes.length;
+          const on = g.on;
+          return `<div class="window-row">
+            <span>${g.label} <span style="color:var(--text-2);font-size:10px">· ${count} mesh${count===1?'':'es'}</span></span>
+            <span class="window-state" style="color:${on ? 'var(--success-text)' : 'var(--text-2)'}">${on ? 'ON' : 'OFF'}</span>
+          </div>`;
+        }).join('');
+      }
+
+      function loadGroupToUI() {
+        const g = ledGroups[activeId];
+        if (!g) return;
+        if (power) {
+          power.classList.toggle('on', g.on);
+        }
+        if (bright) {
+          bright.value = g.brightness;
+          if (brightVal) brightVal.textContent = g.brightness + '%';
+        }
+        if (cct) {
+          cct.value = g.cct;
+          if (cctVal) cctVal.textContent = g.cct + ' K';
+        }
+        document.querySelectorAll('#lights-swatches .swatch').forEach(s => {
+          s.classList.toggle('selected', s.dataset.color?.toLowerCase() === g.color.toLowerCase());
+        });
+        document.querySelectorAll('#lights-effects .effect-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.effect === g.effect);
+        });
+        refreshStatus();
+      }
+
+      select?.addEventListener('change', e => {
+        activeId = e.target.value;
+        loadGroupToUI();
+      });
+      power?.addEventListener('click', () => {
+        const g = ledGroups[activeId];
+        g.on = !g.on;
+        power.classList.toggle('on', g.on);
+        applyLedVisual();
+        refreshStatus();
+      });
+      document.querySelectorAll('#lights-swatches .swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          document.querySelectorAll('#lights-swatches .swatch').forEach(x => x.classList.remove('selected'));
+          sw.classList.add('selected');
+          ledGroups[activeId].color = sw.dataset.color;
+          applyLedVisual();
+        });
+      });
+      bright?.addEventListener('input', e => {
+        ledGroups[activeId].brightness = Number(e.target.value);
+        if (brightVal) brightVal.textContent = e.target.value + '%';
+        applyLedVisual();
+      });
+      cct?.addEventListener('input', e => {
+        ledGroups[activeId].cct = Number(e.target.value);
+        ledGroups[activeId].color = kelvinToHex(ledGroups[activeId].cct);
+        if (cctVal) cctVal.textContent = e.target.value + ' K';
+        applyLedVisual();
+      });
+      document.querySelectorAll('#lights-effects .effect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#lights-effects .effect-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ledGroups[activeId].effect = btn.dataset.effect;
+        });
+      });
+      loadGroupToUI();
+    }
+
+    function closePanel() {
+      panel.classList.remove('open');
+      panel.classList.remove('vault-mode');
+      clearSelectionOutline();
+    }
+    document.getElementById('close-panel').addEventListener('click', closePanel);
+
+    function bindControls() {
+      // Logo button: toggle warm LEDs + both windows
+      const logoBtn = document.getElementById('vault-logo-btn');
+      const sceneStatus = document.getElementById('vault-scene-status');
+      function setSceneOn(on) {
+        setVaultOn(on);
+        ledState.color = '#f4c875';
+        ledState.cct = 2700;
+        if (on) {
+          setAllVaultWindows(true);
+        } else {
+          setAllVaultWindows(false);
+        }
+        applyLedVisual();
+        if (logoBtn) logoBtn.classList.toggle('on', on);
+        if (sceneStatus) sceneStatus.textContent = on ? 'Warm · Open' : 'Off';
+        const master = document.getElementById('windows-master');
+        if (master) master.textContent = on ? 'CLOSE BOTH WINDOWS' : 'OPEN BOTH WINDOWS';
+      }
+      if (logoBtn) {
+        logoBtn.addEventListener('click', () => setSceneOn(!ledState.on));
+      }
+
+      // Hue slider with live color preview
+      const hueSlider = document.getElementById('hue-slider');
+      const hueVal = document.getElementById('hue-val');
+      const huePreview = document.getElementById('hue-preview');
+      function hueToHex(h) {
+        const c = new THREE.Color();
+        c.setHSL(h / 360, 1, 0.55);
+        return '#' + c.getHexString();
+      }
+      if (hueSlider) {
+        hueSlider.addEventListener('input', e => {
+          const h = Number(e.target.value);
+          const hex = hueToHex(h);
+          ledState.color = hex;
+          if (huePreview) huePreview.style.background = hex;
+          if (hueVal) {
+            const label = h < 20 || h > 340 ? 'Red' : h < 50 ? 'Warm' : h < 80 ? 'Yellow' : h < 160 ? 'Green' : h < 200 ? 'Cyan' : h < 260 ? 'Blue' : h < 310 ? 'Purple' : 'Pink';
+            hueVal.innerHTML = '<span id="hue-preview" style="width:14px;height:14px;border-radius:50%;background:' + hex + ';border:1px solid var(--border);display:inline-block"></span> ' + label;
+          }
+          applyLedVisual();
+        });
+      }
+
+      const bright=document.getElementById('brightness-slider');
+      if(bright) bright.addEventListener('input',e=>{ledState.brightness=Number(e.target.value);document.getElementById('brightness-val').textContent=e.target.value+'%';applyLedVisual();});
+      document.querySelectorAll('.effect-btn').forEach(btn=>btn.addEventListener('click',()=>{
+        document.querySelectorAll('.effect-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');ledState.effect=btn.dataset.effect;
+      }));
+      const master=document.getElementById('windows-master');
+      const refreshWindows=()=>{
+        const bothOpen=windowStates.a>=0.95&&windowStates.b>=0.95;
+        const bothClosed=windowStates.a<=0.05&&windowStates.b<=0.05;
+        const label=document.getElementById('windows-mode-label');
+        const status=document.getElementById('windows-status');
+        const a=document.getElementById('window-a-state');const b=document.getElementById('window-b-state');
+        if(label)label.textContent=bothOpen?'OPEN':bothClosed?'CLOSED':'PARTIAL';
+        if(status)status.textContent=bothOpen?'Both open':bothClosed?'Both closed':'Different positions';
+        if(a)a.textContent=windowStates.a>0.5?'Open':'Closed';
+        if(b)b.textContent=windowStates.b>0.5?'Open':'Closed';
+        if(master)master.textContent=bothOpen?'CLOSE BOTH WINDOWS':'OPEN BOTH WINDOWS';
+      };
+      if(master)master.addEventListener('click',()=>{
+        const next=!(windowStates.a>=0.95&&windowStates.b>=0.95);
+        setAllVaultWindows(next);
+        refreshWindows();
+      });
+      const togA=document.getElementById('toggle-window-a');
+      const togB=document.getElementById('toggle-window-b');
+      if(togA) togA.addEventListener('click',()=>{ setWindowOpen('a', !(windowStates.a>0.5)); refreshWindows(); });
+      if(togB) togB.addEventListener('click',()=>{ setWindowOpen('b', !(windowStates.b>0.5)); refreshWindows(); });
+      refreshWindows();
+
+      // Single-window panel: open / stop / close + position slider
+      const winStatus=document.getElementById('win-status');
+      const pos=document.getElementById('pos-slider');
+      // Resolve which window key this panel is for
+      const panelKey = (() => {
+        const t=(panelTitle.textContent||'').toLowerCase();
+        if(t.includes('window a')||t.endsWith(' a')) return 'a';
+        if(t.includes('window b')||t.endsWith(' b')) return 'b';
+        if(t.includes('shower')) return 'shower';
+        if(t.includes('bar')) return 'bar';
+        if(t.includes('kids')) return 'kids';
+        return selectedMesh?.userData?.windowKey || null;
+      })();
+
+      const syncWinUI=(amount)=>{
+        if(winStatus) winStatus.textContent = amount>0.5 ? 'Open' : 'Closed';
+        if(pos){ pos.value=Math.round(amount*100); const v=document.getElementById('pos-val'); if(v)v.textContent=Math.round(amount*100)+'%'; }
+      };
+      if(panelKey!=null) syncWinUI(windowStates[panelKey]||0);
+
+      if(pos && panelKey){
+        pos.addEventListener('input',e=>{
+          const amount=Number(e.target.value)/100;
+          windowStates[panelKey]=amount;
+          const m=movers[panelKey];
+          if(m) m.target=amount;
+          const v=document.getElementById('pos-val'); if(v)v.textContent=e.target.value+'%';
+          if(winStatus) winStatus.textContent=amount>0.5?'Open':'Closed';
+        });
+      }
+
+      document.querySelectorAll('[data-cmd]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(!panelKey) return;
+          const cmd=btn.dataset.cmd;
+          if(cmd==='open') setWindowOpen(panelKey, true);
+          else if(cmd==='close') setWindowOpen(panelKey, false);
+          else if(cmd==='stop'){
+            const m=movers[panelKey];
+            if(m){ m.target=m.current; windowStates[panelKey]=m.current; }
+          }
+          syncWinUI(windowStates[panelKey]||0);
+        });
+      });
+
+      document.querySelectorAll('[data-action]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act=btn.dataset.action;
+          if(act==='open-both') setAllVaultWindows(true);
+          if(act==='close-both') setAllVaultWindows(false);
+          refreshWindows();
+        });
+      });
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const mode = btn.dataset.mode;
+        // Natural mode: open the three front windows (shower, bar, kids)
+        if (mode === 'natural') {
+          setWindowOpen('shower', true);
+          setWindowOpen('bar', true);
+          setWindowOpen('kids', true);
+        } else {
+          // Other modes close the front windows (Manual keeps them as the user left them? 
+          // Closing on non-natural gives clear mode behavior)
+          setWindowOpen('shower', false);
+          setWindowOpen('bar', false);
+          setWindowOpen('kids', false);
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let __lastT = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - __lastT) / 1000);
+      __lastT = now;
+      controls.update();
+      tickMovers(dt);
+      // Smooth vault light fade (4s to reach target)
+      if (Math.abs(vaultFade.current - vaultFade.target) > 0.1) {
+        // 0 → 70 in exactly 4 seconds (17.5 %/s)
+        const rate = 70 / vaultFade.duration;
+        const dir = vaultFade.target > vaultFade.current ? 1 : -1;
+        vaultFade.current += dir * rate * dt;
+        if (dir > 0 && vaultFade.current > vaultFade.target) vaultFade.current = vaultFade.target;
+        if (dir < 0 && vaultFade.current < vaultFade.target) vaultFade.current = vaultFade.target;
+        applyLedVisual();
+      }
+      Object.values(ledGroups).forEach(g => {
+        if (!g.on || (g.effect !== 'pulse' && g.effect !== 'breathe')) return;
+        const pulse = 0.65 + 0.35 * Math.sin(now * 0.002);
+        const level = (g.id === 'vault') ? (vaultFade.current / 100) : (g.brightness / 100);
+        g.lights.forEach(pl => { pl.intensity = level * 1.6 * pulse; });
+        if (g.id === 'vault') vaultGlow.intensity = (vaultFade.current / 100) / 0.4 * pulse;
+      });
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    function tickClimate() {
+      const outT = (23.1 + Math.random() * 1.6).toFixed(1);
+      const outW = Math.round(7 + Math.random() * 11);
+      const outH = Math.round(40 + Math.random() * 14);
+      const inT  = (22.6 + Math.random() * 1.3).toFixed(1);
+      const inH  = Math.round(47 + Math.random() * 11);
+      document.getElementById('out-temp').innerHTML = outT + '<span class="unit">°</span>';
+      document.getElementById('out-wind').innerHTML = outW + '<span class="unit">km/h</span>';
+      document.getElementById('out-hum').innerHTML  = outH + '<span class="unit">%</span>';
+      document.getElementById('in-temp').innerHTML  = inT  + '<span class="unit">°</span>';
+      document.getElementById('in-hum').innerHTML   = inH  + '<span class="unit">%</span>';
+    }
+    tickClimate();
+    setInterval(tickClimate, 4500);
+
+    setTimeout(() => { const h = document.getElementById('hint'); if (h) h.style.opacity = '0.35'; }, 5000);
+
+    // ============================================================
+    // WEATHER GRAPH (today outside + inside)
+    // ============================================================
+    const weatherFab = document.getElementById('weather-fab');
+    const weatherSheet = document.getElementById('weather-sheet');
+    const weatherClose = document.getElementById('weather-close');
+    const weatherCanvas = document.getElementById('weather-canvas');
+    const weatherHours = document.getElementById('weather-hours');
+
+    function toggleWeather(force) {
+      const open = force !== undefined ? force : !weatherSheet.classList.contains('open');
+      weatherSheet.classList.toggle('open', open);
+      weatherFab.classList.toggle('active', open);
+    }
+    weatherFab.addEventListener('click', () => toggleWeather());
+    weatherClose.addEventListener('click', () => toggleWeather(false));
+
+    // Simulated 24h series matching the clean card look of your reference
+    function buildDaySeries() {
+      const hours = [];
+      const outside = [];
+      const inside = [];
+      // Rough shape: cool morning → peak afternoon → cool night
+      const outBase = [8,9,11,14,17,19,21,20,18,16,13,11,10,9,8,7,7,8,9,10,11,12,11,9];
+      for (let h = 0; h < 24; h++) {
+        hours.push(h);
+        outside.push(outBase[h] + (Math.random() * 0.8 - 0.4));
+        // Inside is damped and lagging
+        inside.push(outBase[h] * 0.55 + 12 + (Math.random() * 0.5 - 0.25));
+      }
+      return { hours, outside, inside };
+    }
+
+    function drawWeatherChart() {
+      if (!weatherCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = weatherCanvas.clientWidth || 640;
+      const cssH = weatherCanvas.clientHeight || 180;
+      weatherCanvas.width = Math.floor(cssW * dpr);
+      weatherCanvas.height = Math.floor(cssH * dpr);
+      const ctx = weatherCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const { hours, outside, inside } = buildDaySeries();
+      const pad = { t: 18, r: 12, b: 22, l: 28 };
+      const w = cssW - pad.l - pad.r;
+      const h = cssH - pad.t - pad.b;
+      const all = outside.concat(inside);
+      const minT = Math.min(...all) - 2;
+      const maxT = Math.max(...all) + 2;
+
+      const xAt = i => pad.l + (i / (hours.length - 1)) * w;
+      const yAt = t => pad.t + (1 - (t - minT) / (maxT - minT)) * h;
+
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      // Soft horizontal grid
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border') || 'rgba(0,0,0,.08)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g < 4; g++) {
+        const y = pad.t + (g / 3) * h;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+      }
+
+      function fillArea(data, colorTop, colorBot) {
+        const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + h);
+        grad.addColorStop(0, colorTop);
+        grad.addColorStop(1, colorBot);
+        ctx.beginPath();
+        data.forEach((t, i) => {
+          const x = xAt(i), y = yAt(t);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xAt(data.length - 1), pad.t + h);
+        ctx.lineTo(xAt(0), pad.t + h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      function strokeLine(data, color) {
+        ctx.beginPath();
+        data.forEach((t, i) => {
+          const x = xAt(i), y = yAt(t);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.25;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+
+      // Outside (warm amber) under, Inside (blue) over — like your reference
+      fillArea(outside, 'rgba(245,158,11,0.28)', 'rgba(245,158,11,0.02)');
+      fillArea(inside, 'rgba(62,106,225,0.22)', 'rgba(62,106,225,0.02)');
+      strokeLine(outside, '#f59e0b');
+      strokeLine(inside, '#3e6ae1');
+
+      // Now marker
+      const now = new Date();
+      const nowIdx = Math.min(23, Math.max(0, now.getHours() + now.getMinutes() / 60));
+      const nx = xAt(nowIdx);
+      ctx.strokeStyle = 'rgba(128,128,128,0.35)';
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(nx, pad.t); ctx.lineTo(nx, pad.t + h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(nx, yAt(outside[Math.floor(nowIdx)] ?? outside[0]), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3e6ae1';
+      ctx.beginPath(); ctx.arc(nx, yAt(inside[Math.floor(nowIdx)] ?? inside[0]), 4, 0, Math.PI * 2); ctx.fill();
+
+      // Hour labels under chart
+      const labels = ['7 AM','Ahora','11 AM','1 PM','3 PM','5 PM','7 PM','9 PM','11 PM','1 AM','3 AM','5 AM'];
+      // Map roughly across day for display like the reference card
+      if (weatherHours) {
+        weatherHours.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
+      }
+    }
+
+    // Draw when opened / resized
+    const ro = new ResizeObserver(() => {
+      if (weatherSheet.classList.contains('open')) drawWeatherChart();
+    });
+    ro.observe(weatherSheet);
+    weatherFab.addEventListener('click', () => {
+      // draw after open class applied
+      requestAnimationFrame(() => requestAnimationFrame(drawWeatherChart));
+    });
+  </script>
+</body>
+</html>
