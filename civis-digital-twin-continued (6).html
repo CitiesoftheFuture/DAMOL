@@ -911,7 +911,8 @@
     controls.maxDistance = 40;
     controls.target.set(0, 2, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambient);
     const key = new THREE.DirectionalLight(0xffffff, 0.85);
     key.position.set(8, 20, 12);
     scene.add(key);
@@ -921,6 +922,35 @@
     const rim = new THREE.PointLight(0x3e6ae1, 0.3, 40);
     rim.position.set(0, 8, 0);
     scene.add(rim);
+
+    // Day / night lighting targets (smoothly interpolated in the animate loop)
+    const lighting = {
+      mode: 'day',
+      // current
+      amb: 0.45, key: 0.85, fill: 0.22, rim: 0.3, exposure: 1.05,
+      // targets
+      tAmb: 0.45, tKey: 0.85, tFill: 0.22, tRim: 0.3, tExposure: 1.05,
+      bg: new THREE.Color(0xe9edf2),
+      tBg: new THREE.Color(0xe9edf2)
+    };
+    function setLightingMode(mode) {
+      lighting.mode = mode;
+      if (mode === 'night') {
+        lighting.tAmb = 0.08;
+        lighting.tKey = 0.12;
+        lighting.tFill = 0.05;
+        lighting.tRim = 0.15;
+        lighting.tExposure = 0.55;
+        lighting.tBg.set(0x0a0c10);
+      } else {
+        lighting.tAmb = 0.45;
+        lighting.tKey = 0.85;
+        lighting.tFill = 0.22;
+        lighting.tRim = 0.3;
+        lighting.tExposure = 1.05;
+        lighting.tBg.set(html.getAttribute('data-theme') === 'dark' ? 0x101216 : 0xe9edf2);
+      }
+    }
 
     // LED system: only LED_* meshes change color; PointLights on LED_VAULT illuminate the rest
     const vaultGlow = new THREE.PointLight(0xf4c875, 1.2, 22);
@@ -1038,11 +1068,21 @@
 
     function applyMoverPose(m, amount) {
       if (!m?.root) return;
-      if (m.mode === 'rotateX' || m.mode === 'rotateY') {
-        // Vault windows now open by rotating on X
-        m.root.rotation.x = m.restRot.x + ROT_OPEN_RAD * m.sign * amount;
-        m.root.rotation.y = m.restRot.y;
-        m.root.rotation.z = m.restRot.z;
+      if (m.mode === 'rotateX' || m.mode === 'rotateY' || m.mode === 'rotateZ') {
+        // Vault semicircle windows: rotate on the diameter axis (Z)
+        if (m.mode === 'rotateZ') {
+          m.root.rotation.x = m.restRot.x;
+          m.root.rotation.y = m.restRot.y;
+          m.root.rotation.z = m.restRot.z + ROT_OPEN_RAD * m.sign * amount;
+        } else if (m.mode === 'rotateX') {
+          m.root.rotation.x = m.restRot.x + ROT_OPEN_RAD * m.sign * amount;
+          m.root.rotation.y = m.restRot.y;
+          m.root.rotation.z = m.restRot.z;
+        } else { // rotateY
+          m.root.rotation.x = m.restRot.x;
+          m.root.rotation.y = m.restRot.y + ROT_OPEN_RAD * m.sign * amount;
+          m.root.rotation.z = m.restRot.z;
+        }
       } else if (m.mode === 'slideZ') {
         m.root.position.set(
           m.restPos.x,
@@ -1098,17 +1138,16 @@
       const nodeBar = findNamedNode(root, [n => n.includes('bar') && !n.includes('boveda')]);
       const nodeKids = findNamedNode(root, [n => n.includes('kids') || n.includes('niñ') || n.includes('nin') || n.includes('children')]);
 
-      // Vault windows: rotate X ±20° around a proper hinge pivot (top/bottom edge)
+      // Vault semicircle windows: hinge on diameter (bottom edge), rotate on Z so they tip outward
       function setupHingeMover(key, node, sign) {
         if (!node) return;
         // Compute local bounding box of the window (after model scale)
         const box = new THREE.Box3().setFromObject(node);
-        if (box.isEmpty()) { registerMover(key, node, 'rotateX', sign); return; }
+        if (box.isEmpty()) { registerMover(key, node, 'rotateZ', sign); return; }
         const center = box.getCenter(new THREE.Vector3());
-        // Hinge on the horizontal edge (top or bottom) for X-axis rotation
+        // Hinge on the diameter (bottom edge of the semicircle)
         const hinge = new THREE.Vector3();
-        // Use the upper edge as the hinge so the window tips outward
-        hinge.set(center.x, box.max.y, center.z);
+        hinge.set(center.x, box.min.y, center.z);
         // Create pivot at hinge world position, reparent so rotation happens around the edge
         const pivot = new THREE.Group();
         pivot.name = 'hinge_' + key;
@@ -1117,7 +1156,7 @@
         // Keep world transform of the window when reparenting
         node.updateMatrixWorld(true);
         pivot.attach(node);
-        registerMover(key, pivot, 'rotateX', sign);
+        registerMover(key, pivot, 'rotateZ', sign);
         // Store original for reset
         movers[key].restRot = pivot.rotation.clone();
         movers[key].restPos = pivot.position.clone();
@@ -1401,27 +1440,16 @@
 
     function addWhiteOutline(mesh) {
       clearSelectionOutline();
-      const src = mesh.material;
-      const list = Array.isArray(src) ? src : [src];
-      const clones = list.map(m => {
-        if (!m) return m;
-        const c = m.clone();
-        if (c.emissive) {
-          c.emissive = new THREE.Color(0xffffff);
-          c.emissiveIntensity = Math.max(c.emissiveIntensity || 0, 0.15);
-        }
-        return c;
-      });
-      originalMaterials.set(mesh, src);
-      mesh.material = Array.isArray(src) ? clones : clones[0];
+      // Keep original material/color — selection is outline only
       selectedMesh = mesh;
 
       try {
-        const edges = new THREE.EdgesGeometry(mesh.geometry, 25);
+        // Higher threshold = fewer, cleaner edges
+        const edges = new THREE.EdgesGeometry(mesh.geometry, 40);
         const lineMat = new THREE.LineBasicMaterial({
           color: 0xffffff,
           transparent: true,
-          opacity: 0.95,
+          opacity: 0.45,
           depthTest: true
         });
         selectionOutline = new THREE.LineSegments(edges, lineMat);
@@ -1714,17 +1742,33 @@
         btn.classList.add('active');
 
         const mode = btn.dataset.mode;
-        // Natural mode: open the three front windows (shower, bar, kids)
+        // Natural: open front windows + vault semicircles
         if (mode === 'natural') {
           setWindowOpen('shower', true);
           setWindowOpen('bar', true);
           setWindowOpen('kids', true);
-        } else {
-          // Other modes close the front windows (Manual keeps them as the user left them? 
-          // Closing on non-natural gives clear mode behavior)
+          setWindowOpen('a', true);
+          setWindowOpen('b', true);
+          setLightingMode('day');
+          applyTheme('light');
+        } else if (mode === 'night') {
+          // Close windows and smoothly fade scene to night
           setWindowOpen('shower', false);
           setWindowOpen('bar', false);
           setWindowOpen('kids', false);
+          setWindowOpen('a', false);
+          setWindowOpen('b', false);
+          setLightingMode('night');
+          applyTheme('dark');
+        } else {
+          // Manual / Rain / Hot Day: close windows, restore day lighting
+          setWindowOpen('shower', false);
+          setWindowOpen('bar', false);
+          setWindowOpen('kids', false);
+          setWindowOpen('a', false);
+          setWindowOpen('b', false);
+          setLightingMode('day');
+          if (mode === 'hot') applyTheme('light');
         }
       });
     });
@@ -1742,6 +1786,22 @@
       __lastT = now;
       controls.update();
       tickMovers(dt);
+      // Smooth day ↔ night lighting
+      if (typeof lighting !== 'undefined') {
+        const k = 1 - Math.exp(-2.2 * dt); // ~1.5s ease
+        lighting.amb += (lighting.tAmb - lighting.amb) * k;
+        lighting.key += (lighting.tKey - lighting.key) * k;
+        lighting.fill += (lighting.tFill - lighting.fill) * k;
+        lighting.rim += (lighting.tRim - lighting.rim) * k;
+        lighting.exposure += (lighting.tExposure - lighting.exposure) * k;
+        lighting.bg.lerp(lighting.tBg, k);
+        ambient.intensity = lighting.amb;
+        key.intensity = lighting.key;
+        fill.intensity = lighting.fill;
+        rim.intensity = lighting.rim;
+        renderer.toneMappingExposure = lighting.exposure;
+        if (scene.background && scene.background.isColor) scene.background.copy(lighting.bg);
+      }
       Object.values(ledGroups).forEach(g => {
         if (!g.on || (g.effect !== 'pulse' && g.effect !== 'breathe')) return;
         const pulse = 0.65 + 0.35 * Math.sin(now * 0.002);
