@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#000000" id="meta-theme-color" />
-  <title>Digital twin Gym Damol</title>
+  <title>Digital twin Gym David</title>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
@@ -215,7 +215,7 @@
     }
     @media (min-width: 768px) {
       .panel {
-        top: 16px; right: 16px; bottom: 16px; width: 340px; border-radius: 18px;
+        top: 88px; right: 16px; bottom: 16px; width: 340px; border-radius: 18px;
         transform: translateX(110%);
       }
       .panel.open { transform: translateX(0); }
@@ -346,6 +346,39 @@
       padding: 8px 16px; font-size: 11px; color: var(--text-2); pointer-events: none; white-space: nowrap;
       transition: opacity 0.5s, background 0.35s, border-color 0.35s;
     }
+
+    /* OBRA chips just above Civis logo */
+    .phase-strip {
+      position: fixed; left: 12px; right: 90px; bottom: calc(var(--safe-bottom) + 68px); z-index: 30;
+      display: none; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none;
+      padding-bottom: 4px;
+    }
+    .phase-strip.visible { display: flex; }
+    .phase-strip::-webkit-scrollbar { display: none; }
+    .phase-chip {
+      flex-shrink: 0; pointer-events: auto; padding: 8px 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 11px; font-weight: 500;
+      color: var(--text-2); cursor: pointer; backdrop-filter: blur(20px);
+      display: flex; flex-direction: column; align-items: flex-start; min-width: 92px;
+      transition: all .2s;
+    }
+    .phase-chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .phase-chip .pct { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+    .obra-fab {
+      position: fixed; right: 14px; bottom: calc(var(--safe-bottom) + 16px); z-index: 35;
+      background: var(--accent); color: #fff; border: none; border-radius: 16px;
+      padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; box-shadow: 0 8px 24px rgba(62,106,225,.35);
+    }
+    .obra-fab i { font-size: 14px; }
+
+    .progress-bar { height: 6px; background: var(--slider-track); border-radius: 3px; overflow: hidden; margin: 8px 0 14px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+    .item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--ctrl-bg); margin-bottom: 6px; font-size: 13px; }
+    .item.ok { border-left: 3px solid var(--success-text); }
+    .item.pending { border-left: 3px solid var(--danger-text); }
+    .item.warn { border-left: 3px solid #f59e0b; }
 
     #model-loading {
       position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
@@ -552,7 +585,7 @@
       <div class="brand">
         <div>
           <div class="brand-text">Digital twin</div>
-          <div class="brand-sub">Gym Damol</div>
+          <div class="brand-sub">Gym David</div>
         </div>
       </div>
 
@@ -607,6 +640,9 @@
     </div>
   </div>
 
+  <!-- OBRA PHASE STRIP (visible only in Obra mode) -->
+  <div class="phase-strip" id="phase-strip"></div>
+
   <!-- PANEL -->
   <aside class="panel" id="control-panel">
     <div class="panel-handle"><span></span></div>
@@ -626,6 +662,9 @@
   </aside>
 
   <img src="data:image/png;base64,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" alt="Civis" class="bottom-logo">
+
+  <button class="obra-fab" id="obra-fab"><i class="fa-solid fa-hard-hat"></i> Obra</button>
+
   <div class="hint" id="hint">Tap objects to control · Drag to look around</div>
 
   <!-- Weather FAB + graph sheet -->
@@ -794,6 +833,27 @@
     </div>
   </template>
 
+  <template id="tpl-obra">
+    <div>
+      <div class="panel-hero">
+        <div class="panel-hero-icon"><i class="fa-solid fa-hard-hat"></i></div>
+        <div class="panel-hero-text">
+          <div class="label">Estado de la obra</div>
+          <div class="value" id="obra-summary">Cargando…</div>
+        </div>
+      </div>
+      <div class="section-title"><i class="fa-solid fa-check-circle" style="color:var(--green)"></i> Listos</div>
+      <div id="obra-listos" style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px"></div>
+      <div class="section-title"><i class="fa-solid fa-clock" style="color:var(--danger-text)"></i> Pendientes</div>
+      <div id="obra-pendientes" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="obra-empty" class="empty-state" style="display:none;padding:20px 0">
+        <i class="fa-solid fa-info-circle"></i>
+        No hay elementos con datos de obra en el modelo.<br>
+        <span style="font-size:11px">Agrega extras.OBRA = "LISTO" o "PENDIENTE" en Rhino y reexporta el GLB.</span>
+      </div>
+    </div>
+  </template>
+
   <script type="importmap">
   {
     "imports": {
@@ -858,6 +918,58 @@
       'dome_b':       { type: 'dome',   zone: 'Roof',      title: 'Dome B' },
       'dome_c':       { type: 'dome',   zone: 'Roof',      title: 'Dome C' },
     };
+
+    // Obra / construction status items (filled after GLB load from extras)
+    let obraItems = [];
+
+    // Catálogo de conceptos (desde Google Sheets Casa Damol)
+    const CATALOGO = [
+      { id: 'aire', name: 'Aire Acondicionado', pct: 20, items: [
+        { name: 'Equipos AC (x2)', status: 'pending', note: 'Marca por definir' }
+      ]},
+      { id: 'iluminacion', name: 'Iluminación', pct: 70, items: [
+        { name: 'Tira LED Bóveda (x8) BTF-LIGHTING', status: 'ok', note: 'IP65' },
+        { name: 'Tira LED Regadera / Bancas', status: 'ok', note: 'IP67' },
+        { name: 'Dirigibles Nichos Alcione', status: 'warn', note: 'FALTAN 7' },
+        { name: 'Reflector Exterior', status: 'ok' }
+      ]},
+      { id: 'contactos', name: 'Contactos', pct: 50, items: [
+        { name: 'Dimmer para LED Alcione (x6)', status: 'ok' }
+      ]},
+      { id: 'bano', name: 'Accesorios Baño', pct: 60, items: [
+        { name: 'Mueble puertas / banca / lavabo JOEBERM', status: 'ok' },
+        { name: 'WC Interceramic', status: 'ok' },
+        { name: 'Máquina de vapor 9kW', status: 'ok' },
+        { name: 'Mezcladoras / monomandos', status: 'ok' }
+      ]},
+      { id: 'barra', name: 'Barra Café', pct: 75, items: [
+        { name: 'Refrigerador Mini MABE', status: 'ok' },
+        { name: 'Monomando YESOP', status: 'ok' },
+        { name: 'Tarja HOTIS', status: 'ok' },
+        { name: 'Filtro Rotoplas', status: 'pending' }
+      ]},
+      { id: 'acero', name: 'Acero', pct: 80, items: [
+        { name: 'Jardineras / Barandales MAUBERM', status: 'ok' },
+        { name: 'Domos Baño (círculo y medio círculo)', status: 'ok' },
+        { name: 'Ventanas Bóveda MAUBERM', status: 'ok' },
+        { name: 'Estructura Barra / Windowbed', status: 'ok' }
+      ]},
+      { id: 'marmol', name: 'Mármol', pct: 40, items: [
+        { name: 'Piso Baño Travertino 80x60', status: 'ok', note: 'Ácido' },
+        { name: 'Piso Exterior Recinto', status: 'ok' },
+        { name: 'Muros / Cartelas / Piso Gym Travertino', status: 'warn' }
+      ]},
+      { id: 'celosia', name: 'Celosía', pct: 30, items: [
+        { name: 'PVC Cuadros', status: 'pending' },
+        { name: 'Aluminio Horizontal', status: 'pending' },
+        { name: 'Madera Vertical', status: 'pending' }
+      ]},
+      { id: 'otros', name: 'Otros', pct: 25, items: [
+        { name: 'Plafón Estacionamiento MAUBERM', status: 'pending' },
+        { name: 'Terraza Exterior MAUBERM', status: 'pending' }
+      ]}
+    ];
+    let currentPhase = CATALOGO[1];
 
     // ============================================================
     // THREE.JS
@@ -1333,12 +1445,34 @@
       });
       console.info('Vault LEDs collected', vaultLeds.length);
     }
+    // IP de tu WLED (cámbiala si es diferente)
+    const WLED_IP = '192.168.0.218';
+
+    async function controlWled(on, brightness = 200) {
+      try {
+        await fetch(`http://${WLED_IP}/json/state`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            on: on,
+            bri: on ? brightness : 0
+          })
+        });
+        console.log('WLED', on ? 'ON' : 'OFF');
+      } catch (e) {
+        console.warn('No se pudo controlar WLED:', e);
+      }
+    }
+
     function setVaultLeds(on, intensity = 1) {
       vaultLedsOn = on;
       vaultLedFrom = vaultLedCurrent;
       vaultLedTarget = on ? 1 : 0;
       vaultLedStartAt = performance.now() + (on ? 1000 : 0);
       vaultLedFadeMs = on ? 2500 : 700;
+
+      // Control real de la tira LED de la bóveda
+      controlWled(on, Math.round((intensity || 1) * 220));
     }
     let vaultLedTarget = 0;
     let vaultLedCurrent = 0;
@@ -1435,6 +1569,186 @@
         if (m && m.transparent) {
           m.opacity = strength * 0.92;
         }
+      });
+    }
+
+
+    // ============================================================
+    // OBRA / Construction status (from Rhino extras in GLB)
+    // Convention: mesh.extras.OBRA = "LISTO" | "PENDIENTE"
+    // Optional: extras.NOMBRE or use mesh.name as label
+    // ============================================================
+    function collectObraItems(root) {
+      obraItems = [];
+      const seen = new Set();
+      root.traverse(o => {
+        if (!o.isMesh && !o.userData) return;
+        const ex = o.userData || {};
+        const statusRaw = String(ex.OBRA || ex.obra || ex.ESTADO || ex.estado || ex.STATUS || '').toUpperCase().trim();
+        if (!statusRaw) return;
+        const isListo = statusRaw === 'LISTO' || statusRaw === 'READY' || statusRaw === 'DONE' || statusRaw === 'OK';
+        const isPendiente = statusRaw === 'PENDIENTE' || statusRaw === 'MISSING' || statusRaw === 'TODO' || statusRaw === 'FALTA';
+        if (!isListo && !isPendiente) return;
+
+        const name = String(ex.NOMBRE || ex.nombre || ex.NAME || o.name || 'Elemento').trim() || 'Elemento';
+        const key = name + '|' + statusRaw;
+        if (seen.has(key)) return;
+        seen.add(key);
+
+        obraItems.push({
+          name,
+          status: isListo ? 'LISTO' : 'PENDIENTE',
+          mesh: o.isMesh ? o : null,
+          zone: String(ex.ZONA || ex.zona || ex.ZONE || '').trim()
+        });
+      });
+      console.info('Obra items collected', obraItems.length, obraItems.map(i => i.status + ': ' + i.name));
+    }
+
+    // Smooth camera fly + slow orbit around a named object
+    let orbitAnim = null;
+    function stopOrbit() {
+      if (orbitAnim) {
+        cancelAnimationFrame(orbitAnim);
+        orbitAnim = null;
+      }
+    }
+    function flyToNamedObject(searchName) {
+      stopOrbit();
+      if (!searchName) return;
+      const lower = searchName.toLowerCase();
+      let targetMesh = null;
+      scene.traverse(o => {
+        if (targetMesh || !o.isMesh) return;
+        const n = (o.name || '').toLowerCase();
+        const exName = String(o.userData?.NOMBRE || o.userData?.nombre || '').toLowerCase();
+        if (n.includes(lower) || lower.includes(n) || exName.includes(lower) || lower.includes(exName)) {
+          targetMesh = o;
+        }
+      });
+      if (!targetMesh) {
+        console.warn('No mesh found for', searchName);
+        return;
+      }
+
+      // White outline for selection
+      if (typeof addWhiteOutline === 'function') {
+        addWhiteOutline(targetMesh);
+      }
+
+      // Compute bounding box center
+      const box = new THREE.Box3().setFromObject(targetMesh);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const distance = maxDim * 2.2;
+
+      const startPos = camera.position.clone();
+      const startTarget = controls.target.clone();
+      const endTarget = center.clone();
+      // Position camera offset
+      const offset = new THREE.Vector3(distance * 0.7, distance * 0.5, distance * 0.9);
+      const endPos = center.clone().add(offset);
+
+      const duration = 1.6; // seconds
+      const startTime = performance.now();
+
+      function animateFly(now) {
+        const t = Math.min(1, (now - startTime) / (duration * 1000));
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        camera.position.lerpVectors(startPos, endPos, ease);
+        controls.target.lerpVectors(startTarget, endTarget, ease);
+        controls.update();
+        if (t < 1) {
+          requestAnimationFrame(animateFly);
+        } else {
+          // Start very slow orbit
+          startSlowOrbit(center, distance);
+        }
+      }
+      requestAnimationFrame(animateFly);
+    }
+
+    function startSlowOrbit(center, radius) {
+      stopOrbit();
+      let angle = 0;
+      const speed = 0.15; // very slow rad/s
+      function tick() {
+        angle += speed * 0.016;
+        const x = center.x + Math.cos(angle) * radius * 0.85;
+        const z = center.z + Math.sin(angle) * radius * 0.85;
+        camera.position.set(x, center.y + radius * 0.4, z);
+        controls.target.copy(center);
+        controls.update();
+        orbitAnim = requestAnimationFrame(tick);
+      }
+      orbitAnim = requestAnimationFrame(tick);
+    }
+
+    function openObraPanel() {
+      const strip = document.getElementById('phase-strip');
+      if (strip) strip.classList.add('visible');
+
+      // Render phase chips
+      if (strip) {
+        strip.innerHTML = CATALOGO.map(p => `
+          <button class="phase-chip ${p.id === currentPhase.id ? 'active' : ''}" data-id="${p.id}">
+            ${p.name}
+            <span class="pct">${p.pct}%</span>
+          </button>`).join('');
+        strip.querySelectorAll('.phase-chip').forEach(btn => {
+          btn.onclick = () => {
+            currentPhase = CATALOGO.find(p => p.id === btn.dataset.id) || CATALOGO[0];
+            openObraPanel(); // re-render
+          };
+        });
+      }
+
+      // Open panel with rich content
+      const panel = document.getElementById('control-panel');
+      const panelZone = document.getElementById('panel-zone');
+      const panelTitle = document.getElementById('panel-title');
+      const panelBody = document.getElementById('panel-body');
+      if (!panel || !panelBody) return;
+
+      panelZone.textContent = 'Fase de obra';
+      panelTitle.textContent = currentPhase.name;
+
+      // Prefer GLB items if available, otherwise use phase items
+      let itemsHtml = '';
+      if (obraItems.length) {
+        const listos = obraItems.filter(i => i.status === 'LISTO');
+        const pendientes = obraItems.filter(i => i.status === 'PENDIENTE');
+        itemsHtml = `
+          <div class="section-title">Del modelo (GLB extras)</div>
+          ${listos.map(i => `<div class="item ok">${i.name}${i.zone ? ' · ' + i.zone : ''}</div>`).join('')}
+          ${pendientes.map(i => `<div class="item pending">${i.name}${i.zone ? ' · ' + i.zone : ''}</div>`).join('')}
+        `;
+      } else {
+        itemsHtml = currentPhase.items.map((it, idx) => `
+          <div class="item ${it.status}" data-item-name="${it.name.replace(/"/g, '"')}" style="cursor:pointer">
+            ${it.name}${it.note ? ' <span style="color:var(--text-2);font-size:11px">· ' + it.note + '</span>' : ''}
+          </div>`).join('');
+      }
+
+      panelBody.innerHTML = `
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:4px">Avance de categoría</div>
+        <div style="font-size:28px;font-weight:600;letter-spacing:-.03em">${currentPhase.pct}%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${currentPhase.pct}%"></div></div>
+        <div class="section-title">Partidas</div>
+        ${itemsHtml}
+        <div class="section-title">Notas</div>
+        <div class="item">Toca un elemento para acercar la cámara y orbitar lentamente. Datos del catálogo Google Sheets.</div>
+      `;
+      panel.classList.add('open');
+      document.getElementById('hint').style.opacity = '0';
+
+      // Bind clicks to fly camera
+      panelBody.querySelectorAll('.item[data-item-name]').forEach(el => {
+        el.addEventListener('click', () => {
+          const name = el.dataset.itemName;
+          flyToNamedObject(name);
+        });
       });
     }
 
@@ -1609,6 +1923,7 @@
           collectDomes(root);
           collectVaultLeds(root);
           applyWindowGlass(root);
+          collectObraItems(root);
           
           if(!interactiveMeshes.length){
             // Fallback for the known Rhino export group name, including nested meshes.
@@ -1734,7 +2049,7 @@
       panelTitle.textContent = data.title || data.originalName || 'Object';
       const isVault = data.type === 'vault';
       panel.classList.toggle('vault-mode', isVault);
-      const tplId = { vault: 'tpl-vault', window: 'tpl-window', dome: 'tpl-dome', lights: 'tpl-lights' }[data.type] || 'tpl-generic';
+      const tplId = { vault: 'tpl-vault', window: 'tpl-window', dome: 'tpl-dome', lights: 'tpl-lights', obra: 'tpl-obra' }[data.type] || 'tpl-generic';
       const tpl = document.getElementById(tplId);
       panelBody.innerHTML = '';
       panelBody.appendChild(tpl.content.cloneNode(true));
@@ -1747,6 +2062,13 @@
       panel.classList.add('open');
       document.getElementById('hint').style.opacity = '0';
     }
+
+    document.getElementById('obra-fab')?.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      openObraPanel();
+      const climate = document.querySelector('.climate-strip');
+      if (climate) climate.style.display = 'none';
+    });
 
     function openLightsPanel() {
       openPanel({ type: 'lights', zone: 'Lighting', title: 'All lights' });
@@ -1956,6 +2278,17 @@
         btn.classList.add('active');
 
         const mode = btn.dataset.mode;
+        const strip = document.getElementById('phase-strip');
+        // Special mode: Obra (construction status)
+        if (mode === 'obra') {
+          openObraPanel();
+          return; // don't change windows/lighting for this mode
+        }
+        // Hide phase strip when leaving Obra
+        if (strip) strip.classList.remove('visible');
+        stopOrbit();
+        const climate = document.querySelector('.climate-strip');
+        if (climate) climate.style.display = '';
         // Move windows immediately; lighting/theme after 500 ms
         if (mode === 'natural') {
           setWindowOpen('shower', true);
